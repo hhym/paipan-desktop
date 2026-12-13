@@ -6,6 +6,7 @@ mod ganzhi;
 mod lunar;
 mod shensha;
 mod ui;
+mod widgets;
 
 use bazi::{BirthInput, CalendarKind};
 
