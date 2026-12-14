@@ -5,7 +5,7 @@ use egui::{Align2, Color32, RichText, Sense, Stroke, Vec2};
 
 use crate::bazi::{Chart, Pillar};
 use crate::ganzhi as gz;
-use crate::ui::{card, card_frame, card_w, kai, prop, wx_color, ACCENT, CARD_DAY, GOLD, LINE, MUTED, TEXT};
+use crate::ui::{card, card_frame, card_w, kai, prop, t, wx_color};
 
 pub fn help_card(ui: &mut egui::Ui) {
     card(ui, "关于本程序", |ui| {
@@ -17,7 +17,7 @@ pub fn help_card(ui: &mut egui::Ui) {
                  · 数据仅存于内存，关闭即清空；点「复制盘面」可自行留存。",
             )
             .size(13.0)
-            .color(TEXT),
+            .color(t().text),
         );
     });
 }
@@ -48,11 +48,11 @@ pub fn overview(ui: &mut egui::Ui, c: &Chart) {
                     [c.solar.weekday() as usize];
                 kv(ui, "公历", &format!("{} 星期{}", c.solar.stamp(), weekday));
                 kv(ui, "农历", &format!("{} · 属{}", c.lunar_text, c.shengxiao));
-                if let Some(t) = c.solar_true {
+                if let Some(tr) = c.solar_true {
                     kv(
                         ui,
                         "真太阳",
-                        &format!("{:02}:{:02}:{:02}", t.hour, t.minute, t.second as i32),
+                        &format!("{:02}:{:02}:{:02}", tr.hour, tr.minute, tr.second as i32),
                     );
                 }
                 kv(ui, "月令", &c.jieqi_month);
@@ -78,9 +78,9 @@ fn kv(ui: &mut egui::Ui, k: &str, v: &str) {
     ui.horizontal(|ui| {
         ui.add_sized(
             [46.0, 16.0],
-            egui::Label::new(RichText::new(k).size(12.0).color(MUTED)),
+            egui::Label::new(RichText::new(k).size(12.0).color(t().muted)),
         );
-        ui.label(RichText::new(v).size(12.5).color(TEXT));
+        ui.label(RichText::new(v).size(12.5).color(t().text));
     });
 }
 
@@ -90,17 +90,13 @@ fn pillar_box(ui: &mut egui::Ui, p: &Pillar, label: &str, is_day: bool) {
     painter.rect_filled(
         rect,
         egui::CornerRadius::same(8),
-        if is_day {
-            CARD_DAY
-        } else {
-            Color32::from_rgb(29, 26, 23)
-        },
+        if is_day { t().card_day } else { t().card_inner },
     );
     if is_day {
         painter.rect_stroke(
             rect,
             egui::CornerRadius::same(8),
-            Stroke::new(1.0, ACCENT.gamma_multiply(0.55)),
+            Stroke::new(1.0, t().accent.gamma_multiply(0.55)),
             egui::StrokeKind::Inside,
         );
     }
@@ -109,7 +105,7 @@ fn pillar_box(ui: &mut egui::Ui, p: &Pillar, label: &str, is_day: bool) {
         Align2::CENTER_CENTER,
         label,
         prop(11.5),
-        MUTED,
+        t().muted,
     );
     painter.text(
         egui::pos2(rect.center().x, rect.top() + 20.0),
@@ -130,14 +126,14 @@ fn pillar_box(ui: &mut egui::Ui, p: &Pillar, label: &str, is_day: bool) {
         Align2::CENTER_CENTER,
         &p.ten_god,
         prop(12.0),
-        if is_day { GOLD } else { MUTED },
+        if is_day { t().gold } else { t().muted },
     );
     painter.text(
         egui::pos2(rect.center().x, rect.bottom() - 9.0),
         Align2::CENTER_CENTER,
         &p.nayin,
         prop(10.5),
-        MUTED.gamma_multiply(0.85),
+        t().muted.gamma_multiply(0.85),
     );
 }
 
@@ -155,7 +151,7 @@ pub fn pillars_table(ui: &mut egui::Ui, c: &Chart, width: f32) {
                     ui.label(
                         RichText::new(format!("{} {}", head, p.gz))
                             .size(12.5)
-                            .color(if i == 2 { GOLD } else { MUTED }),
+                            .color(if i == 2 { t().gold } else { t().muted }),
                     );
                 }
                 ui.end_row();
@@ -201,7 +197,7 @@ pub fn pillars_table(ui: &mut egui::Ui, c: &Chart, width: f32) {
                             ui.label(
                                 RichText::new(txt)
                                     .size(12.0)
-                                    .color(if h.siling { GOLD } else { TEXT }),
+                                    .color(if h.siling { t().gold } else { t().text }),
                             );
                         }
                     });
@@ -210,25 +206,25 @@ pub fn pillars_table(ui: &mut egui::Ui, c: &Chart, width: f32) {
 
                 row_label(ui, "星运");
                 for p in c.pillars.iter() {
-                    ui.label(RichText::new(&p.xingyun).size(12.5).color(TEXT));
+                    ui.label(RichText::new(&p.xingyun).size(12.5).color(t().text));
                 }
                 ui.end_row();
 
                 row_label(ui, "自坐");
                 for p in c.pillars.iter() {
-                    ui.label(RichText::new(&p.zizuo).size(12.5).color(TEXT));
+                    ui.label(RichText::new(&p.zizuo).size(12.5).color(t().text));
                 }
                 ui.end_row();
 
                 row_label(ui, "空亡");
                 for p in c.pillars.iter() {
-                    ui.label(RichText::new(&p.kongwang).size(12.5).color(MUTED));
+                    ui.label(RichText::new(&p.kongwang).size(12.5).color(t().muted));
                 }
                 ui.end_row();
 
                 row_label(ui, "纳音");
                 for p in c.pillars.iter() {
-                    ui.label(RichText::new(&p.nayin).size(12.0).color(MUTED));
+                    ui.label(RichText::new(&p.nayin).size(12.0).color(t().muted));
                 }
                 ui.end_row();
 
@@ -236,16 +232,16 @@ pub fn pillars_table(ui: &mut egui::Ui, c: &Chart, width: f32) {
                 for p in c.pillars.iter() {
                     ui.vertical(|ui| {
                         if p.shensha.is_empty() {
-                            ui.label(RichText::new("—").size(12.0).color(MUTED));
+                            ui.label(RichText::new("—").size(12.0).color(t().muted));
                         }
                         for s in &p.shensha {
                             ui.label(
                                 RichText::new(format!("{}·{}", s.name, s.source_text()))
                                     .size(11.5)
                                     .color(if s.name.contains("贵人") || s.name.contains("禄") {
-                                        GOLD
+                                        t().gold
                                     } else {
-                                        TEXT
+                                        t().text
                                     }),
                             );
                         }
@@ -263,13 +259,13 @@ pub fn pillars_table(ui: &mut egui::Ui, c: &Chart, width: f32) {
                 if c.shun { "顺" } else { "逆" }
             ))
             .size(11.5)
-            .color(MUTED),
+            .color(t().muted),
         );
     });
 }
 
-fn row_label(ui: &mut egui::Ui, t: &str) {
-    ui.label(RichText::new(t).size(11.5).color(MUTED));
+fn row_label(ui: &mut egui::Ui, label: &str) {
+    ui.label(RichText::new(label).size(11.5).color(t().muted));
 }
 
 pub fn wuxing_card(ui: &mut egui::Ui, c: &Chart) {
@@ -286,11 +282,8 @@ pub fn wuxing_card(ui: &mut egui::Ui, c: &Chart) {
                     Vec2::new((ui.available_width() - 96.0).clamp(60.0, 420.0), 12.0),
                     Sense::hover(),
                 );
-                ui.painter().rect_filled(
-                    rect,
-                    egui::CornerRadius::same(6),
-                    Color32::from_rgb(38, 33, 29),
-                );
+                ui.painter()
+                    .rect_filled(rect, egui::CornerRadius::same(6), t().card_inner);
                 let w = rect.width() * (v / total.max(1.0)) as f32;
                 if w > 1.0 {
                     let bar = egui::Rect::from_min_size(rect.min, Vec2::new(w, rect.height()));
@@ -300,7 +293,7 @@ pub fn wuxing_card(ui: &mut egui::Ui, c: &Chart) {
                 ui.label(
                     RichText::new(format!("{:.0} · {:.0}%", v, v / total.max(1.0) * 100.0))
                         .size(11.5)
-                        .color(MUTED),
+                        .color(t().muted),
                 );
             });
         }
@@ -314,7 +307,7 @@ pub fn wuxing_card(ui: &mut egui::Ui, c: &Chart) {
         ui.label(
             RichText::new(format!("藏干计：{}", hidden.join("  ")))
                 .size(11.5)
-                .color(MUTED),
+                .color(t().muted),
         );
     });
 }
@@ -324,15 +317,15 @@ pub fn shensha_card(ui: &mut egui::Ui, c: &Chart, width: f32) {
         let names = ["年柱", "月柱", "日柱", "时柱"];
         for (i, p) in c.pillars.iter().enumerate() {
             ui.horizontal_wrapped(|ui| {
-                ui.label(RichText::new(names[i]).size(11.5).color(MUTED));
+                ui.label(RichText::new(names[i]).size(11.5).color(t().muted));
                 if p.shensha.is_empty() {
-                    ui.label(RichText::new("—").size(11.5).color(MUTED));
+                    ui.label(RichText::new("—").size(11.5).color(t().muted));
                 }
                 for s in &p.shensha {
                     ui.label(
                         RichText::new(format!("{}·{}", s.name, s.source_text()))
                             .size(11.5)
-                            .color(if s.name.contains("贵人") { GOLD } else { TEXT }),
+                            .color(if s.name.contains("贵人") { t().gold } else { t().text }),
                     );
                 }
             });
@@ -352,16 +345,16 @@ pub fn dayun_card(ui: &mut egui::Ui, c: &Chart, selected: &mut usize) {
                         let (rect, resp) =
                             ui.allocate_exact_size(Vec2::new(74.0, 84.0), Sense::click());
                         let bg = if is_sel {
-                            ACCENT.gamma_multiply(0.35)
+                            t().accent.gamma_multiply(0.35)
                         } else {
-                            Color32::from_rgb(29, 26, 23)
+                            t().card_inner
                         };
                         let p = ui.painter();
                         p.rect_filled(rect, egui::CornerRadius::same(7), bg);
                         p.rect_stroke(
                             rect,
                             egui::CornerRadius::same(7),
-                            Stroke::new(1.0, if is_sel { ACCENT } else { LINE }),
+                            Stroke::new(1.0, if is_sel { t().accent } else { t().line }),
                             egui::StrokeKind::Inside,
                         );
                         p.text(
@@ -369,21 +362,21 @@ pub fn dayun_card(ui: &mut egui::Ui, c: &Chart, selected: &mut usize) {
                             Align2::CENTER_TOP,
                             &d.gz,
                             kai(19.0),
-                            if is_sel { Color32::WHITE } else { TEXT },
+                            t().text,
                         );
                         p.text(
                             egui::pos2(rect.center().x, rect.top() + 42.0),
                             Align2::CENTER_TOP,
                             &d.ten_god,
                             prop(11.0),
-                            MUTED,
+                            t().muted,
                         );
                         p.text(
                             egui::pos2(rect.center().x, rect.top() + 58.0),
                             Align2::CENTER_TOP,
                             format!("{}岁 · {}", d.start_age, d.start_year),
                             prop(10.5),
-                            MUTED,
+                            t().muted,
                         );
                         if resp.clicked() {
                             *selected = i;
@@ -405,7 +398,7 @@ pub fn dayun_card(ui: &mut egui::Ui, c: &Chart, selected: &mut usize) {
                     ui.vertical(|ui| {
                         ui.add_sized(
                             [26.0, 14.0],
-                            egui::Label::new(RichText::new(format!("{}", y)).size(10.5).color(MUTED)),
+                            egui::Label::new(RichText::new(format!("{}", y)).size(10.5).color(t().muted)),
                         );
                         ui.label(
                             RichText::new(g)
@@ -425,14 +418,14 @@ pub fn terms_card(ui: &mut egui::Ui, c: &Chart) {
             .num_columns(4)
             .spacing([16.0, 5.0])
             .show(ui, |ui| {
-                for (i, (name, t)) in c.terms.iter().enumerate() {
+                for (i, (name, tm)) in c.terms.iter().enumerate() {
                     ui.label(
                         RichText::new(format!(
                             "{}  {:02}-{:02} {:02}:{:02}",
-                            name, t.month, t.day, t.hour, t.minute
+                            name, tm.month, tm.day, tm.hour, tm.minute
                         ))
                         .size(12.0)
-                        .color(if i % 2 == 0 { TEXT } else { MUTED }),
+                        .color(if i % 2 == 0 { t().text } else { t().muted }),
                     );
                     if (i + 1) % 4 == 0 {
                         ui.end_row();
