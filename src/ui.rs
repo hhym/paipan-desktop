@@ -44,7 +44,7 @@ const CITIES: [City; 12] = [
     City { name: "杭州", lon: 120.1551, lat: 30.2741 },
     City { name: "哈尔滨", lon: 126.5349, lat: 45.8038 },
     City { name: "乌鲁木齐", lon: 87.6168, lat: 43.8256 },
-    City { name: "梅州", lon: 111.2791, lat: 23.4769 },
+    City { name: "梧州", lon: 111.2791, lat: 23.4769 },
 ];
 
 pub struct App {
