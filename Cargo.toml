@@ -1,6 +1,6 @@
 [package]
 name = "paipan-desktop"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 description = "四柱排盘 · 桌面版 —— 纯 Rust 离线八字排盘工具"
 license = "MIT"
