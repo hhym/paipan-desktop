@@ -1,24 +1,6 @@
 [package]
 name = "paipan-desktop"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 description = "四柱排盘 · 桌面版 —— 纯 Rust 离线八字排盘工具"
 license = "MIT"
-
-[dependencies]
-eframe = { version = "0.31.1", default-features = false, features = [
-    "default_fonts",
-    "glow",
-    "persistence",
-] }
-vsop87 = "3.0.0"
-
-[profile.release]
-opt-level = 3
-lto = "thin"
-strip = true
-codegen-units = 1
-panic = "abort"
-
-[profile.dev]
-opt-level = 1

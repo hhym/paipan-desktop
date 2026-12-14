@@ -32,7 +32,7 @@ struct City {
     lat: f64,
 }
 
-const CITIES: [City; 12] = [
+const CITIES: [City; 13] = [
     City { name: "北京", lon: 116.4074, lat: 39.9042 },
     City { name: "上海", lon: 121.4737, lat: 31.2304 },
     City { name: "广州", lon: 113.2644, lat: 23.1291 },
@@ -43,6 +43,7 @@ const CITIES: [City; 12] = [
     City { name: "武汉", lon: 114.3055, lat: 30.5928 },
     City { name: "杭州", lon: 120.1551, lat: 30.2741 },
     City { name: "哈尔滨", lon: 126.5349, lat: 45.8038 },
+    City { name: "白城", lon: 122.8411, lat: 45.6194 },
     City { name: "乌鲁木齐", lon: 87.6168, lat: 43.8256 },
     City { name: "梧州", lon: 111.2791, lat: 23.4769 },
 ];
@@ -204,7 +205,7 @@ impl App {
                     );
                     ui.add_space(6.0);
                     ui.label(RichText::new("四柱排盘").font(kai(23.0)).color(t().gold));
-                    ui.label(RichText::new("桌面版 · v0.2").size(12.0).color(t().muted));
+                    ui.label(RichText::new("桌面版 · v0.2.1").size(12.0).color(t().muted));
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         if ui.button("关于").clicked() {
                             self.show_help = !self.show_help;
