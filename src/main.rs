@@ -5,6 +5,7 @@ mod bazi;
 mod ganzhi;
 mod lunar;
 mod shensha;
+mod theme;
 mod ui;
 mod widgets;
 
@@ -76,6 +77,8 @@ fn main() -> eframe::Result {
         }
         return Ok(());
     }
+
+    theme::load();
 
     let options = eframe::NativeOptions {
         viewport: eframe::egui::ViewportBuilder::default()
