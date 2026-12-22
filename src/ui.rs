@@ -151,21 +151,21 @@ fn make_visuals() -> egui::Visuals {
     v.faint_bg_color = t().panel;
     v.override_text_color = Some(t().text);
     v.widgets.noninteractive.bg_fill = t().panel;
-    v.widgets.noninteractive.bg_stroke = Stroke::new(1.0, t().line);
-    v.widgets.noninteractive.fg_stroke = Stroke::new(1.0, t().muted);
+    v.widgets.noninteractive.bg_stroke = Stroke::new(1.0_f32, t().line);
+    v.widgets.noninteractive.fg_stroke = Stroke::new(1.0_f32, t().muted);
     v.widgets.inactive.bg_fill = t().ctrl;
     v.widgets.inactive.weak_bg_fill = t().ctrl;
-    v.widgets.inactive.bg_stroke = Stroke::new(1.0, t().line);
-    v.widgets.inactive.fg_stroke = Stroke::new(1.0, t().text);
+    v.widgets.inactive.bg_stroke = Stroke::new(1.0_f32, t().line);
+    v.widgets.inactive.fg_stroke = Stroke::new(1.0_f32, t().text);
     v.widgets.hovered.bg_fill = t().ctrl_hover;
     v.widgets.hovered.weak_bg_fill = t().ctrl_hover;
-    v.widgets.hovered.bg_stroke = Stroke::new(1.0, t().gold.gamma_multiply(0.6));
+    v.widgets.hovered.bg_stroke = Stroke::new(1.0_f32, t().gold.gamma_multiply(0.6));
     v.widgets.active.bg_fill = t().accent.gamma_multiply(0.85);
     v.widgets.active.weak_bg_fill = t().accent.gamma_multiply(0.85);
-    v.widgets.active.bg_stroke = Stroke::new(1.0, t().accent);
+    v.widgets.active.bg_stroke = Stroke::new(1.0_f32, t().accent);
     v.selection.bg_fill = t().accent.gamma_multiply(0.55);
-    v.selection.stroke = Stroke::new(1.0, t().text);
-    v.window_stroke = Stroke::new(1.0, t().line);
+    v.selection.stroke = Stroke::new(1.0_f32, t().text);
+    v.window_stroke = Stroke::new(1.0_f32, t().line);
     v.window_corner_radius = CornerRadius::same(10);
     v
 }
@@ -187,7 +187,7 @@ impl App {
         egui::TopBottomPanel::top("topbar")
             .exact_height(58.0)
             .frame(
-                egui::Frame::none()
+                egui::Frame::NONE
                     .fill(t().panel)
                     .inner_margin(egui::Margin::symmetric(18, 10)),
             )
@@ -205,7 +205,7 @@ impl App {
                     );
                     ui.add_space(6.0);
                     ui.label(RichText::new("四柱排盘").font(kai(23.0)).color(t().gold));
-                    ui.label(RichText::new("桌面版 · v0.2.1").size(12.0).color(t().muted));
+                    ui.label(RichText::new("桌面版 · v0.2.2").size(12.0).color(t().muted));
                     ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
                         if ui.button("关于").clicked() {
                             self.show_help = !self.show_help;
@@ -244,7 +244,7 @@ impl App {
             .exact_width(316.0)
             .resizable(false)
             .frame(
-                egui::Frame::none()
+                egui::Frame::NONE
                     .fill(t().panel)
                     .inner_margin(egui::Margin::symmetric(16, 14)),
             )
@@ -270,18 +270,18 @@ impl App {
             ui.label(RichText::new("年").color(t().muted));
             ui.add(
                 egui::DragValue::new(&mut self.input.year)
-                    .clamp_range(1900..=2100)
+                    .range(1900..=2100)
                     .speed(1.0),
             );
             ui.label(RichText::new("月").color(t().muted));
-            ui.add(egui::DragValue::new(&mut self.input.month).clamp_range(1..=12));
+            ui.add(egui::DragValue::new(&mut self.input.month).range(1..=12));
             ui.label(RichText::new("日").color(t().muted));
             let max_day = if self.input.calendar == CalendarKind::Lunar {
                 30
             } else {
                 days_in_month(self.input.year, self.input.month)
             };
-            ui.add(egui::DragValue::new(&mut self.input.day).clamp_range(1..=max_day));
+            ui.add(egui::DragValue::new(&mut self.input.day).range(1..=max_day));
         });
 
         if self.input.calendar == CalendarKind::Lunar {
@@ -314,9 +314,9 @@ impl App {
 
         ui.horizontal(|ui| {
             ui.label(RichText::new("时").color(t().muted));
-            ui.add(egui::DragValue::new(&mut self.input.hour).clamp_range(0..=23));
+            ui.add(egui::DragValue::new(&mut self.input.hour).range(0..=23));
             ui.label(RichText::new("分").color(t().muted));
-            ui.add(egui::DragValue::new(&mut self.input.minute).clamp_range(0..=59));
+            ui.add(egui::DragValue::new(&mut self.input.minute).range(0..=59));
             ui.label(
                 RichText::new(hour_branch_hint(self.input.hour, self.input.minute))
                     .size(12.5)
@@ -335,7 +335,7 @@ impl App {
         section(ui, "出生地");
 
         let mut picked: Option<usize> = None;
-        egui::ComboBox::from_id_source("city")
+        egui::ComboBox::from_id_salt("city")
             .width(268.0)
             .selected_text(
                 CITIES
@@ -367,7 +367,7 @@ impl App {
             ui.add(
                 egui::DragValue::new(&mut self.input.longitude)
                     .speed(0.01)
-                    .clamp_range(73.0..=136.0)
+                    .range(73.0..=136.0)
                     .suffix("°E")
                     .fixed_decimals(2),
             );
@@ -377,7 +377,7 @@ impl App {
             ui.add(
                 egui::DragValue::new(&mut self.input.latitude)
                     .speed(0.01)
-                    .clamp_range(3.0..=54.0)
+                    .range(3.0..=54.0)
                     .suffix("°N")
                     .fixed_decimals(2),
             );
@@ -413,7 +413,7 @@ impl App {
 
     fn main_area(&mut self, ctx: &egui::Context) {
         egui::CentralPanel::default()
-            .frame(egui::Frame::none().fill(t().bg).inner_margin(egui::Margin::same(18)))
+            .frame(egui::Frame::NONE.fill(t().bg).inner_margin(egui::Margin::same(18)))
             .show(ctx, |ui| {
                 egui::ScrollArea::vertical()
                     .auto_shrink([false, false])
@@ -459,17 +459,17 @@ impl App {
     }
 }
 
-// ── 容器与表单辅助 ──────────────────────────────────
+// ── 容器与表单辅助 ────────────────────────────────
 
 fn section(ui: &mut egui::Ui, title: &str) {
     ui.label(RichText::new(title).size(11.5).color(t().muted));
 }
 
 pub(crate) fn card_frame() -> egui::Frame {
-    egui::Frame::none()
+    egui::Frame::NONE
         .fill(t().card)
         .corner_radius(CornerRadius::same(10))
-        .stroke(Stroke::new(1.0, t().line))
+        .stroke(Stroke::new(1.0_f32, t().line))
         .inner_margin(egui::Margin::same(14))
 }
 
