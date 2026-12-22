@@ -1,7 +1,7 @@
 //! 盘面组件：四柱卡、详盘表、五行、神煞、大运流年、节气表
 
 use eframe::egui;
-use egui::{Align2, Color32, RichText, Sense, Stroke, Vec2};
+use egui::{Align2, RichText, Sense, Stroke, Vec2};
 
 use crate::bazi::{Chart, Pillar};
 use crate::ganzhi as gz;
@@ -96,7 +96,7 @@ fn pillar_box(ui: &mut egui::Ui, p: &Pillar, label: &str, is_day: bool) {
         painter.rect_stroke(
             rect,
             egui::CornerRadius::same(8),
-            Stroke::new(1.0, t().accent.gamma_multiply(0.55)),
+            Stroke::new(1.0_f32, t().accent.gamma_multiply(0.55)),
             egui::StrokeKind::Inside,
         );
     }
@@ -354,7 +354,7 @@ pub fn dayun_card(ui: &mut egui::Ui, c: &Chart, selected: &mut usize) {
                         p.rect_stroke(
                             rect,
                             egui::CornerRadius::same(7),
-                            Stroke::new(1.0, if is_sel { t().accent } else { t().line }),
+                            Stroke::new(1.0_f32, if is_sel { t().accent } else { t().line }),
                             egui::StrokeKind::Inside,
                         );
                         p.text(
