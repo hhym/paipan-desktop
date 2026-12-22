@@ -77,7 +77,7 @@ pub fn compute(stems: &[usize; 4], branches: &[usize; 4]) -> Vec<ShenSha> {
         1 | 5 => &[0, 8],
         2 | 3 => &[11, 9],
         7 => &[6, 2],
-        _ => &[9, 3],
+        _ => &[3, 5], // 壬癸：卯巳
     };
     hit_branch(&mut out, "天乙贵人", tianyi, 'D', branches);
     if ys != ds {
@@ -86,7 +86,7 @@ pub fn compute(stems: &[usize; 4], branches: &[usize; 4]) -> Vec<ShenSha> {
             1 | 5 => &[0, 8],
             2 | 3 => &[11, 9],
             7 => &[6, 2],
-            _ => &[9, 3],
+            _ => &[3, 5], // 壬癸：卯巳
         };
         hit_branch(&mut out, "天乙贵人", tianyi_y, 'Y', branches);
     }

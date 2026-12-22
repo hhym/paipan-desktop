@@ -1,4 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+// 历法/干支/神煞模块保留了一批备查算法与字段（六冲六合、纳音五行、月份天数等），
+// 暂时未全部接到界面上，统一在此放行 dead_code，避免编译告警噪声掩盖真实问题。
+#![allow(dead_code)]
 
 mod astro;
 mod bazi;
