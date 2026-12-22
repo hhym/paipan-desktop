@@ -126,7 +126,7 @@ fn pillar_of(
         .map(|&s| HiddenStem {
             stem: s,
             ten_god: gz::shishen(day_master, s).to_string(),
-            siling: s == si_stem,
+            siling: idx == 1 && s == si_stem,
         })
         .collect();
     Pillar {
@@ -202,18 +202,20 @@ pub fn compute(input: &BirthInput) -> Chart {
     let (day_stem, day_branch) = gz::index_to_gz(day_index);
 
     // 5. 年柱（立春为界）
-    let lichun_this = astro::term_jd_ut(work_civil.year, 2) + 8.0 / 24.0;
-    let year_for_pillar = if jd_work >= lichun_this {
-        work_civil.year
+    // 节气时刻是天文瞬刻，必须与同一时间基准比较：用标准时（北京时）jd_std_local。
+    // 若拿真太阳时去比，经度差最大可偏 1~2 小时，立春/交节当日会排错年月柱。
+    let lichun_this = astro::term_jd_ut(standard.year, 2) + 8.0 / 24.0;
+    let year_for_pillar = if jd_std_local >= lichun_this {
+        standard.year
     } else {
-        work_civil.year - 1
+        standard.year - 1
     };
     let year_index = (((year_for_pillar - 4) % 60 + 60) % 60) as usize;
     let (year_stem, year_branch) = gz::index_to_gz(year_index);
 
     // 6. 月柱（以十二节为界）
     let mut jie_list: Vec<(usize, f64)> = Vec::new();
-    for y in (work_civil.year - 1)..=(work_civil.year + 1) {
+    for y in (standard.year - 1)..=(standard.year + 1) {
         for (k, &ti) in astro::JIE_INDEX.iter().enumerate() {
             jie_list.push((k, astro::term_jd_ut(y, ti) + 8.0 / 24.0));
         }
@@ -223,7 +225,7 @@ pub fn compute(input: &BirthInput) -> Chart {
     let mut cur = (0usize, 0.0f64);
     let mut next = (0usize, 0.0f64);
     for i in 0..jie_list.len() {
-        if jie_list[i].1 <= jd_work {
+        if jie_list[i].1 <= jd_std_local {
             cur = jie_list[i];
             if i + 1 < jie_list.len() {
                 next = jie_list[i + 1];
@@ -240,7 +242,7 @@ pub fn compute(input: &BirthInput) -> Chart {
     let hour_stem = (zi_stem + hour_branch) % 10;
 
     // 8. 人元司令
-    let days_after_jie = jd_work - cur.1;
+    let days_after_jie = jd_std_local - cur.1;
     let si_stem = gz::siling_stem(month_branch, days_after_jie);
 
     // 9. 神煞
@@ -269,7 +271,7 @@ pub fn compute(input: &BirthInput) -> Chart {
     // 10. 节气表（出生年）
     let mut terms: Vec<(String, Civil)> = Vec::new();
     for i in 0..24 {
-        let jd = astro::term_jd_ut(work_civil.year, i) + 8.0 / 24.0;
+        let jd = astro::term_jd_ut(standard.year, i) + 8.0 / 24.0;
         terms.push((astro::TERM_NAMES[i].to_string(), astro::civil_from_jd(jd)));
     }
 
@@ -277,9 +279,9 @@ pub fn compute(input: &BirthInput) -> Chart {
     let shun = (gz::STEM_YANG[year_stem] && input.male)
         || (!gz::STEM_YANG[year_stem] && !input.male);
     let days = if shun {
-        next.1 - jd_work
+        next.1 - jd_std_local
     } else {
-        jd_work - cur.1
+        jd_std_local - cur.1
     };
     let years_f = days / 3.0;
     let years = years_f.floor() as u32;
@@ -289,7 +291,7 @@ pub fn compute(input: &BirthInput) -> Chart {
     let days_extra = (rem2 * 30.0).round() as u32;
 
     let start_age_text = format!("{}岁{}个月{}天起运", years, months, days_extra);
-    let start_jd = jd_work
+    let start_jd = jd_std_local
         + years as f64 * 365.2422
         + months as f64 * 30.4368
         + days_extra as f64;
@@ -357,8 +359,8 @@ pub fn compute(input: &BirthInput) -> Chart {
             astro::civil_from_jd(next.1),
         ),
         days_to_jie: days,
-        days_prev_jie: jd_work - cur.1,
-        days_next_jie: next.1 - jd_work,
+        days_prev_jie: jd_std_local - cur.1,
+        days_next_jie: next.1 - jd_std_local,
         terms,
         start_age_text,
         start_date_text,

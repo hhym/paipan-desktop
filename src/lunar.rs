@@ -173,7 +173,15 @@ pub fn segments_for_year(year: i32) -> Vec<MonthSeg> {
     }
     zhongqi.sort_by(|a, b| a.partial_cmp(b).unwrap());
 
-    let has_zhongqi = |a: f64, b: f64| zhongqi.iter().any(|&z| z >= a && z < b);
+    // 中气按「日」归属：月段起点所在日 0 时起，至下一月段起点所在日 0 时止。
+    // 若按瞬时判定，中气落在朔之后几个小时就会把该月误算成无中气月（如 2025 年闰六月）。
+    let has_zhongqi = |a: f64, b: f64| {
+        let (da, db) = (day_start(a), day_start(b));
+        zhongqi.iter().any(|&z| {
+            let dz = day_start(z);
+            dz >= da && dz < db
+        })
+    };
 
     let mut leap_idx: Option<usize> = None;
     if n == 13 {
@@ -280,10 +288,17 @@ pub fn lunar_to_solar(year: i32, month: u32, is_leap: bool, day: u32) -> Option<
 
 /// 该农历年是否有闰月，返回闰几月
 pub fn leap_month_of(year: i32) -> Option<u32> {
-    let segs = segments_for_year(year);
-    segs.iter()
-        .find(|s| s.lunar_year == year && s.leap)
-        .map(|s| s.month)
+    // 年尾闰月（闰十一、闰腊月）会落在下一年的月段窗口里，两个窗口都要查
+    for y in [year, year + 1] {
+        if let Some(m) = segments_for_year(y)
+            .iter()
+            .find(|s| s.lunar_year == year && s.leap)
+            .map(|s| s.month)
+        {
+            return Some(m);
+        }
+    }
+    None
 }
 
 /// 农历某月天数
